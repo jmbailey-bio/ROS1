@@ -1,0 +1,50 @@
+year,year_note,drug,n_ps_global,n_ps_nsclc_only,n_trk_cns_global,pct_trk_cns_global,n_hepato_global,pct_hepato_global
+2020,Full year,crizotinib,719,257,65,9.04,61,8.48
+2020,Full year,entrectinib,92,24,19,20.65,4,4.35
+2020,Full year,repotrectinib,0,0,0,,0,
+2020,Full year,taletrectinib,0,0,0,,0,
+2020,Full year,lorlatinib,459,131,80,17.43,19,4.14
+2020,Full year,ceritinib,198,31,18,9.09,20,10.1
+2020,Full year,zidesamtinib,0,0,0,,0,
+2021,Full year,crizotinib,626,165,51,8.15,40,6.39
+2021,Full year,entrectinib,190,51,61,32.11,4,2.11
+2021,Full year,repotrectinib,0,0,0,,0,
+2021,Full year,taletrectinib,0,0,0,,0,
+2021,Full year,lorlatinib,526,127,111,21.1,12,2.28
+2021,Full year,ceritinib,235,41,25,10.64,29,12.34
+2021,Full year,zidesamtinib,0,0,0,,0,
+2022,Full year,crizotinib,516,130,52,10.08,40,7.75
+2022,Full year,entrectinib,287,68,80,27.87,12,4.18
+2022,Full year,repotrectinib,0,0,0,,0,
+2022,Full year,taletrectinib,0,0,0,,0,
+2022,Full year,lorlatinib,571,109,137,23.99,9,1.58
+2022,Full year,ceritinib,180,37,17,9.44,22,12.22
+2022,Full year,zidesamtinib,0,0,0,,0,
+2023,Full year,crizotinib,446,108,44,9.87,52,11.66
+2023,Full year,entrectinib,270,91,65,24.07,6,2.22
+2023,Full year,repotrectinib,0,0,0,,0,
+2023,Full year,taletrectinib,0,0,0,,0,
+2023,Full year,lorlatinib,745,188,215,28.86,24,3.22
+2023,Full year,ceritinib,83,16,15,18.07,9,10.84
+2023,Full year,zidesamtinib,0,0,0,,0,
+2024,Full year,crizotinib,531,110,47,8.85,57,10.73
+2024,Full year,entrectinib,427,133,141,33.02,15,3.51
+2024,Full year,repotrectinib,90,9,32,35.56,2,2.22
+2024,Full year,taletrectinib,0,0,0,,0,
+2024,Full year,lorlatinib,881,202,269,30.53,28,3.18
+2024,Full year,ceritinib,36,10,2,5.56,6,16.67
+2024,Full year,zidesamtinib,0,0,0,,0,
+2025,Full year,crizotinib,393,116,38,9.67,34,8.65
+2025,Full year,entrectinib,145,45,36,24.83,9,6.21
+2025,Full year,repotrectinib,96,16,30,31.25,4,4.17
+2025,Full year,taletrectinib,24,11,5,20.83,4,16.67
+2025,Full year,lorlatinib,1400,323,517,36.93,47,3.36
+2025,Full year,ceritinib,18,6,1,5.56,2,11.11
+2025,Full year,zidesamtinib,0,0,0,,0,
+2026,9 months (Q1-Q3),crizotinib,291,83,35,12.03,27,9.28
+2026,9 months (Q1-Q3),entrectinib,108,41,21,19.44,4,3.7
+2026,9 months (Q1-Q3),repotrectinib,54,9,16,29.63,1,1.85
+2026,9 months (Q1-Q3),taletrectinib,95,28,26,27.37,26,27.37
+2026,9 months (Q1-Q3),lorlatinib,1431,339,471,32.91,61,4.26
+2026,9 months (Q1-Q3),ceritinib,8,2,0,0.0,1,12.5
+2026,9 months (Q1-Q3),zidesamtinib,1,0,0,0.0,0,0.0

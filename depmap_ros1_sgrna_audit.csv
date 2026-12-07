@@ -1,0 +1,14 @@
+library,guide_id,protospacer,genome_alignment,chromosome,grch38_pos,cut_strand,used_by_chronos,exon_nm002944_43ex,exon_enst00000368507_44ex,protein_region,bp_upstream_of_exon32_breakpoint,bp_upstream_of_exon34_breakpoint,bp_upstream_of_exon35_breakpoint,misses_slc34a2_ros1_ex32,misses_cd74_ezr_ros1_ex34,misses_gopc_ros1_ex35
+Avana,Avana_1,ACATCAGCAAAGGGGATGCG,chr6_117389629_+,chr6,117389629,+,True,12,13,Extracellular N-terminus (deleted in canonical fusions),60183,65214,68235,True,True,True
+Avana,Avana_2,AGGCTGTGTCTGTAGTACAA,chr6_117383351_+,chr6,117383351,+,True,16,17,Extracellular N-terminus (deleted in canonical fusions),53905,58936,61957,True,True,True
+Avana,Avana_3,CTACACCCCAGTCTACCGCA,chr6_117365632_+,chr6,117365632,+,True,19,20,Extracellular N-terminus (deleted in canonical fusions),36186,41217,44238,True,True,True
+Avana,Avana_4,TTAGGGCCTTTACATCTAAG,chr6_117360387_-,chr6,117360387,-,True,22,23,Extracellular N-terminus (deleted in canonical fusions),30941,35972,38993,True,True,True
+Humagne,Humagne_D_sg1,GTAGATGAAGCACATTGCCTTCG,chr6_117394649_-,chr6,117394649,-,True,9,10,Extracellular N-terminus (deleted in canonical fusions),65203,70234,73255,True,True,True
+Humagne,Humagne_C_sg1,ACGTGCAACTCTCCACAATACGC,chr6_117389763_+,chr6,117389763,+,True,12,13,Extracellular N-terminus (deleted in canonical fusions),60317,65348,68369,True,True,True
+Humagne,Humagne_C_sg2,GCAGCACTGGGGATACCACCATC,chr6_117366276_-,chr6,117366276,-,True,18,19,Extracellular N-terminus (deleted in canonical fusions),36830,41861,44882,True,True,True
+Humagne,Humagne_D_sg2,GGTGCAAGGTGTGACTGATAATA,chr6_117356856_+,chr6,117356856,+,True,25,26,Extracellular N-terminus (deleted in canonical fusions),27410,32441,35462,True,True,True
+KY,KY_2,CCACAATATGACATTACGA,chr6_117404366_-,chr6,117404366,-,True,5,6,Extracellular N-terminus (deleted in canonical fusions),74920,79951,82972,True,True,True
+KY,KY_3,GTATATAGCATCCAACCGA,chr6_117394644_+,chr6,117394644,+,True,9,10,Extracellular N-terminus (deleted in canonical fusions),65198,70229,73250,True,True,True
+KY,KY_5,GTCTTGAACCAACCAATAC,chr6_117379118_+,chr6,117379118,+,True,17,18,Extracellular N-terminus (deleted in canonical fusions),49672,54703,57724,True,True,True
+KY,KY_4,GTCCCCCTGCGGTAGACTG,chr6_117365626_-,chr6,117365626,-,True,19,20,Extracellular N-terminus (deleted in canonical fusions),36180,41211,44232,True,True,True
+KY,KY_1,CAACGTCAGCATATGGTCC,chr6_117360375_+,chr6,117360375,+,True,22,23,Extracellular N-terminus (deleted in canonical fusions),30929,35960,38981,True,True,True

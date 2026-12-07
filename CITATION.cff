@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this preprint, code, or data, please cite it as below."
+type: software
+title: "Functional Genomics Blindspots, Multi-Cohort Transcriptomics, Indication-Stratified Pharmacovigilance, and Structure-Guided Degrader Design for Oncogenic ROS1"
+authors:
+  - family-names: "Bailey"
+    given-names: "Jacob M."
+    orcid: "https://orcid.org/0009-0000-6433-5772"
+    affiliation: "Independent Researcher"
+date-released: "2026-12-07"
+version: "1.0.0"
+repository-code: "https://github.com/jmbailey-bio/ROS1"
+license: "CC-BY-4.0"
+keywords:
+  - ROS1
+  - non-small cell lung cancer
+  - zidesamtinib
+  - taletrectinib
+  - repotrectinib
+  - DepMap
+  - pharmacovigilance
+  - FAERS
+  - structural pharmacology
+  - PROTAC
