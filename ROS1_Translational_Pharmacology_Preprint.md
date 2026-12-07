@@ -2,7 +2,7 @@
 
 **Jacob M. Bailey** (Independent Researcher) | ORCID: [0009-0000-6433-5772](https://orcid.org/0009-0000-6433-5772)  
 **Date:** December 7, 2026 | **Repository:** [https://github.com/jmbailey-bio/ROS1](https://github.com/jmbailey-bio/ROS1)  
-**Preprint DOI:** Pending Zenodo Publication  
+**Preprint DOI:** [10.5281/zenodo.24926209](https://doi.org/10.5281/zenodo.24926209)  
 
 ---
 

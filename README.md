@@ -8,7 +8,7 @@
 - **Date:** December 7, 2026
 - **Preprint PDF:** [ROS1_Translational_Pharmacology_Preprint.pdf](ROS1_Translational_Pharmacology_Preprint.pdf)
 - **Preprint Manuscript:** [ROS1_Translational_Pharmacology_Preprint.md](ROS1_Translational_Pharmacology_Preprint.md)
-- **Preprint DOI:** Pending Zenodo Publication
+- **Preprint DOI:** [10.5281/zenodo.24926209](https://doi.org/10.5281/zenodo.24926209)
 
 ---
 
