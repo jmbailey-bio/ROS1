@@ -1,8 +1,8 @@
-drug,n_ps_global,n_any_role_global,n_ps_nsclc_only,pct_ps_in_nsclc_only,median_age_yr_global,pct_female_known_sex,all_cause_mortality_de_global_n,all_cause_mortality_de_global_pct,all_cause_mortality_de_nsclc_n,all_cause_mortality_de_nsclc_pct,hospitalization_ho_nsclc_n,hospitalization_ho_nsclc_pct
-crizotinib,3522,4501,969,27.51,62.0,53.19,1519,43.13,253,26.11,265,27.35
-entrectinib,1519,1654,453,29.82,62.0,57.48,237,15.6,74,16.34,107,23.62
-repotrectinib,240,274,34,14.17,63.5,65.31,33,13.75,7,20.59,16,47.06
-taletrectinib,119,121,39,32.77,61.5,55.71,15,12.61,5,12.82,22,56.41
-lorlatinib,6013,7018,1419,23.6,59.0,53.34,1822,30.3,287,20.23,459,32.35
-ceritinib,758,977,143,18.87,58.0,48.99,236,31.13,21,14.69,50,34.97
-zidesamtinib,1,1,0,0.0,,100.0,0,0.0,0,,0,
+drug,n_ps_global,n_any_role_global,n_ps_nsclc_only,n_ps_nsclc_indi_seq_linked,pct_ps_nsclc_indi_seq_linked,pct_ps_in_nsclc_only,median_age_yr_global,pct_female_known_sex,all_cause_mortality_de_global_n,all_cause_mortality_de_global_pct,all_cause_mortality_de_nsclc_n,all_cause_mortality_de_nsclc_pct,hospitalization_ho_nsclc_n,hospitalization_ho_nsclc_pct
+crizotinib,3518,4493,967,960,99.28,27.49,62.0,53.21,1518,43.15,253,26.16,265,27.4
+entrectinib,1513,1648,453,446,98.45,29.94,62.0,57.47,236,15.6,74,16.34,107,23.62
+repotrectinib,240,274,34,34,100.0,14.17,63.5,65.31,33,13.75,7,20.59,16,47.06
+taletrectinib,119,121,39,39,100.0,32.77,61.5,55.71,15,12.61,5,12.82,22,56.41
+lorlatinib,6011,7015,1419,1407,99.15,23.61,59.0,53.32,1822,30.31,287,20.23,459,32.35
+ceritinib,756,974,142,137,96.48,18.78,58.0,48.99,236,31.22,21,14.79,49,34.51
+zidesamtinib,1,1,0,0,,0.0,,100.0,0,0.0,0,,0,

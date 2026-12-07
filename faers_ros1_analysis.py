@@ -2,15 +2,16 @@
 """Module 3: Primary FDA FAERS QDE (2020Q1-2026Q3) & Verbatim 2026 DailyMed SPL Audit for ROS1 TKIs.
 
 Streams all 27 quarterly FDA FAERS ASCII Quarterly Data Extract (QDE) ZIPs (2020Q1-2026Q3):
-  - Exact FDA case-level deduplication (excluding DELE*.txt; retaining latest caseversion,
-    then fda_dt, then primaryid).
+  - Exact FDA case-level deduplication (excluding every *DELET*.txt member across all 27
+    quarters; retaining latest caseversion, then fda_dt, then primaryid).
   - Evaluates 7 ROS1-active TKIs: crizotinib (XALKORI), entrectinib (ROZLYTREK),
     repotrectinib (AUGTYRO), taletrectinib (IBTROZI / DOVBLERON / AB-106 / DS-6051b),
-    lorlatinib (LORBRENA), ceritinib (ZYKADIA), and investigational zidesamtinib (NVL-520),
+    lorlatinib (LORBRENA), ceritinib (ZYKADIA), and zidesamtinib (JIDEYTRO / NVL-520),
     excluding role_cod == 'DN' (Drug Not Administered).
   - Builds both Global_FAERS and an adjudicated NSCLC_Only cohort (explicitly excluding
     BRONCHOALVEOLAR LAVAGE and unambiguous competing primary malignancies while preserving
-    benign concomitant indications and NSCLC metastatic-site codes).
+    benign concomitant indications and NSCLC metastatic-site codes), and parses
+    INDI.indi_drug_seq alongside report-level indications to audit PS-sequence linkage.
   - Tests the headline translational contrast: TRK-mediated CNS/neurologic toxicity
     (dizziness/ataxia, dysgeusia, paresthesia, cognitive/mood, weight increase) for
     TRK-active repotrectinib & entrectinib versus TRK-sparing taletrectinib & crizotinib,
@@ -313,6 +314,17 @@ def find_zip_member(zf: zipfile.ZipFile, prefix: str) -> str | None:
     return None
 
 
+def find_delete_members(zf: zipfile.ZipFile) -> list[str]:
+    """Match every FDA quarterly deleted-case file across 2020Q1-2026Q3 naming conventions
+    (e.g., DELETED/ADR20Q1DeletedCases.txt, Deleted/20Q4DeletedCases.txt, Deleted/DELETE21Q4.txt).
+    """
+    return [
+        name
+        for name in zf.namelist()
+        if "DELET" in name.upper() and name.upper().endswith(".TXT")
+    ]
+
+
 def parse_age_years(age_str: str, cod: str) -> float | None:
     try:
         val = float(age_str)
@@ -529,17 +541,18 @@ def main() -> None:
     zip_paths = [(q, ensure_qde_zip(q)) for q in QUARTERS]
 
     # -----------------------------------------------------------------------
-    # PASS 1: Deduplicate across all 27 QDEs using DEMO + Deleted/DELETE*.txt
+    # PASS 1: Deduplicate across all 27 QDEs using DEMO + every *DELET*.txt
     # -----------------------------------------------------------------------
     deleted_cases: set[str] = set()
+    delete_members_loaded: list[str] = []
     # caseid -> (caseversion_int, fda_dt_int, pid_int, year_int, age_yrs_or_None, sex_str)
     best_case: dict[str, tuple[int, int, int, int, float | None, str]] = {}
 
     for q, zp in zip_paths:
         q_year = int(q[:4])
         with zipfile.ZipFile(zp, "r") as zf:
-            del_mem = find_zip_member(zf, "DELETE")
-            if del_mem:
+            for del_mem in find_delete_members(zf):
+                delete_members_loaded.append(f"{zp.name}:{del_mem}")
                 with zf.open(del_mem) as f:
                     for raw_line in f:
                         cid = raw_line.decode("utf-8", errors="replace").strip()
@@ -578,8 +591,10 @@ def main() -> None:
                         best_case[cid] = (ver, fdt, pid, yr, age_y, sex)
 
     # Remove FDA-deleted cases and build winning primaryid index (dense integer indices!)
+    n_deleted_removed = 0
     for cid in deleted_cases:
-        best_case.pop(cid, None)
+        if best_case.pop(cid, None) is not None:
+            n_deleted_removed += 1
 
     n_cases = len(best_case)
     pid_to_idx: dict[int, int] = {}
@@ -597,7 +612,11 @@ def main() -> None:
         elif rec[5] == "M":
             case_sex[idx] = 2
     del best_case
-    print(f"[Pass 1] Deduplicated {n_cases:,} unique undeleted FAERS cases across {len(QUARTERS)} quarters ({time.time()-t0:.1f}s).")
+    print(
+        f"[Pass 1] Deduplicated {n_cases:,} unique undeleted FAERS cases across {len(QUARTERS)} quarters "
+        f"(purged {n_deleted_removed:,} FDA-deleted cases from {len(deleted_cases):,} catalog IDs across "
+        f"{len(delete_members_loaded)} *DELET*.txt files; {time.time()-t0:.1f}s)."
+    )
 
     # Dense numpy bitmask arrays for all ~9.78M cases (tiny memory: ~80 MB total!)
     ps_drug_mask = np.zeros(n_cases, dtype=np.uint16)
@@ -606,13 +625,17 @@ def main() -> None:
     ae_mask = np.zeros(n_cases, dtype=np.uint32)
     outc_mask = np.zeros(n_cases, dtype=np.uint8)  # bit0=DE, bit1=HO
     has_nsclc_indi = np.zeros(n_cases, dtype=np.bool_)
+    has_ps_linked_nsclc_indi = np.zeros(n_cases, dtype=np.bool_)
+    has_ros1_ps_linked_nsclc_indi = np.zeros(n_cases, dtype=np.bool_)
     has_competing_prim = np.zeros(n_cases, dtype=np.bool_)
 
-    # Track drug_seq per ROS1-TKI case for strict calendar-validated THER date overlap forensics
-    # pid_idx -> dict[label, set[drug_seq]]
+    # Track drug_seq per ROS1-TKI case for strict calendar-validated THER date overlap & INDI linkage forensics
+    # pid_idx -> set[drug_seq]
     ros1_drug_seqs: dict[int, set[str]] = defaultdict(set)
+    ros1_ps_drug_seqs: dict[int, set[str]] = defaultdict(set)
     comed_drug_seqs: dict[int, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     nsclc_indi_counter: Counter[str] = Counter()
+    nsclc_ps_linked_indi_counter: Counter[str] = Counter()
 
     # O(1) string memoization caches (huge speedup: ~80k unique strings vs 120M rows!)
     indi_cache: dict[str, tuple[bool, bool]] = {}
@@ -646,32 +669,13 @@ def main() -> None:
         return res
 
     # -----------------------------------------------------------------------
-    # PASS 2: Stream INDI, DRUG, REAC, OUTC across all 27 QDEs
+    # PASS 2: Stream DRUG (first to capture PS drug_seq), INDI (with indi_drug_seq
+    #         PS-sequence linkage audit), REAC, OUTC across all 27 QDEs
     # -----------------------------------------------------------------------
     for q, zp in zip_paths:
         with zipfile.ZipFile(zp, "r") as zf:
-            # INDI
-            indi_mem = find_zip_member(zf, "INDI")
-            if indi_mem:
-                with zf.open(indi_mem) as f:
-                    hdr = f.readline().decode("utf-8", errors="replace").strip().lower().split("$")
-                    i_pid = hdr.index("primaryid")
-                    i_pt = hdr.index("indi_pt")
-                    for raw_line in f:
-                        parts = raw_line.decode("utf-8", errors="replace").rstrip("\r\n").split("$")
-                        if len(parts) <= i_pt:
-                            continue
-                        cidx = pid_to_idx.get(int(parts[i_pid])) if parts[i_pid].isdigit() else None
-                        if cidx is None:
-                            continue
-                        ipt = parts[i_pt].strip().upper()
-                        if not ipt:
-                            continue
-                        is_ns, is_comp = classify_indi(ipt)
-                        if is_comp:
-                            has_competing_prim[cidx] = True
-                        if is_ns:
-                            has_nsclc_indi[cidx] = True
+            # Quarter-local PS drug_seq map for INDI.indi_drug_seq -> DRUG.drug_seq linkage
+            q_ps_seqs: dict[int, set[str]] = defaultdict(set)
 
             # DRUG
             drug_mem = find_zip_member(zf, "DRUG")
@@ -685,7 +689,7 @@ def main() -> None:
                     i_ai = hdr.index("prod_ai") if "prod_ai" in hdr else i_dn
                     for raw_line in f:
                         parts = raw_line.decode("utf-8", errors="replace").rstrip("\r\n").split("$")
-                        if len(parts) <= max(i_pid, i_role, i_dn):
+                        if len(parts) <= max(i_pid, i_seq, i_role, i_dn):
                             continue
                         role = parts[i_role].strip().upper()
                         if role == "DN":
@@ -693,15 +697,49 @@ def main() -> None:
                         cidx = pid_to_idx.get(int(parts[i_pid])) if parts[i_pid].isdigit() else None
                         if cidx is None:
                             continue
+                        seq = parts[i_seq].strip()
+                        if role == "PS":
+                            q_ps_seqs[cidx].add(seq)
                         dtxt = (parts[i_dn] + " " + (parts[i_ai] if len(parts) > i_ai else "")).upper()
                         r_bits, c_bits = classify_drug(dtxt)
                         if r_bits:
                             any_drug_mask[cidx] |= r_bits
                             if role == "PS":
                                 ps_drug_mask[cidx] |= r_bits
-                            ros1_drug_seqs[cidx].add(parts[i_seq].strip())
+                                ros1_ps_drug_seqs[cidx].add(seq)
+                            ros1_drug_seqs[cidx].add(seq)
                         if c_bits:
                             comed_mask[cidx] |= c_bits
+
+            # INDI (report-level + indi_drug_seq -> PS drug_seq linkage audit)
+            indi_mem = find_zip_member(zf, "INDI")
+            if indi_mem:
+                with zf.open(indi_mem) as f:
+                    hdr = f.readline().decode("utf-8", errors="replace").strip().lower().split("$")
+                    i_pid = hdr.index("primaryid")
+                    i_iseq = hdr.index("indi_drug_seq")
+                    i_pt = hdr.index("indi_pt")
+                    for raw_line in f:
+                        parts = raw_line.decode("utf-8", errors="replace").rstrip("\r\n").split("$")
+                        if len(parts) <= max(i_pid, i_iseq, i_pt):
+                            continue
+                        cidx = pid_to_idx.get(int(parts[i_pid])) if parts[i_pid].isdigit() else None
+                        if cidx is None:
+                            continue
+                        ipt = parts[i_pt].strip().upper()
+                        if not ipt:
+                            continue
+                        is_ns, is_comp = classify_indi(ipt)
+                        if is_comp:
+                            has_competing_prim[cidx] = True
+                        if is_ns:
+                            has_nsclc_indi[cidx] = True
+                            iseq = parts[i_iseq].strip()
+                            if iseq in q_ps_seqs.get(cidx, ()):
+                                has_ps_linked_nsclc_indi[cidx] = True
+                            if iseq in ros1_ps_drug_seqs.get(cidx, ()):
+                                has_ros1_ps_linked_nsclc_indi[cidx] = True
+            del q_ps_seqs
 
             # REAC
             reac_mem = find_zip_member(zf, "REAC")
@@ -746,8 +784,15 @@ def main() -> None:
                             outc_mask[cidx] |= 2
 
     nsclc_only_mask = has_nsclc_indi & (~has_competing_prim)
+    nsclc_only_ps_linked_mask = has_ps_linked_nsclc_indi & (~has_competing_prim)
     n_nsclc_only = int(nsclc_only_mask.sum())
-    print(f"[Pass 2] Streamed all 27 QDEs ({time.time()-t0:.1f}s). Adjudicated NSCLC_Only N = {n_nsclc_only:,}.")
+    n_nsclc_only_ps_linked = int(nsclc_only_ps_linked_mask.sum())
+    print(
+        f"[Pass 2] Streamed all 27 QDEs ({time.time()-t0:.1f}s). "
+        f"Adjudicated NSCLC_Only (report-level) N = {n_nsclc_only:,}; "
+        f"PS-sequence-linked (indi_drug_seq == PS drug_seq) N = {n_nsclc_only_ps_linked:,} "
+        f"({100.0 * n_nsclc_only_ps_linked / max(1, n_nsclc_only):.2f}%)."
+    )
 
     # -----------------------------------------------------------------------
     # PASS 3 (Fast Targeted Audit): Collect retained NSCLC_Only indication audit
@@ -810,16 +855,17 @@ def main() -> None:
                         if d1 is not None and d2 is not None and d1 <= d2:
                             ther_intervals[cidx][parts[i_seq].strip()] = (d1, d2)
 
-            # Audit retained indication terms in NSCLC_Only ROS1 cases
+            # Audit retained indication terms in NSCLC_Only ROS1 cases (both report-level & PS-sequence-linked)
             indi_mem = find_zip_member(zf, "INDI")
             if indi_mem:
                 with zf.open(indi_mem) as f:
                     hdr = f.readline().decode("utf-8", errors="replace").strip().lower().split("$")
                     i_pid = hdr.index("primaryid")
+                    i_iseq = hdr.index("indi_drug_seq")
                     i_pt = hdr.index("indi_pt")
                     for raw_line in f:
                         parts = raw_line.decode("utf-8", errors="replace").rstrip("\r\n").split("$")
-                        if len(parts) <= i_pt:
+                        if len(parts) <= max(i_pid, i_iseq, i_pt):
                             continue
                         try:
                             cidx = pid_to_idx.get(int(parts[i_pid]))
@@ -829,6 +875,8 @@ def main() -> None:
                             ipt = parts[i_pt].strip().upper()
                             if ipt:
                                 nsclc_indi_counter[ipt] += 1
+                                if parts[i_iseq].strip() in ros1_ps_drug_seqs.get(cidx, ()):
+                                    nsclc_ps_linked_indi_counter[ipt] += 1
 
     print(f"[Pass 3] THER & indication audit complete ({time.time()-t0:.1f}s).")
 
@@ -841,9 +889,11 @@ def main() -> None:
         m_ps_g = (ps_drug_mask & bit) != 0
         m_any_g = (any_drug_mask & bit) != 0
         m_ps_n = m_ps_g & nsclc_only_mask
+        m_ps_n_seq = m_ps_n & has_ros1_ps_linked_nsclc_indi
         n_ps_g = int(m_ps_g.sum())
         n_any_g = int(m_any_g.sum())
         n_ps_n = int(m_ps_n.sum())
+        n_ps_n_seq = int(m_ps_n_seq.sum())
         ages_g = case_age[m_ps_g]
         ages_g = ages_g[~np.isnan(ages_g)]
         sex_g = case_sex[m_ps_g]
@@ -858,6 +908,8 @@ def main() -> None:
             "n_ps_global": n_ps_g,
             "n_any_role_global": n_any_g,
             "n_ps_nsclc_only": n_ps_n,
+            "n_ps_nsclc_indi_seq_linked": n_ps_n_seq,
+            "pct_ps_nsclc_indi_seq_linked": round(100.0 * n_ps_n_seq / n_ps_n, 2) if n_ps_n else np.nan,
             "pct_ps_in_nsclc_only": round(100.0 * n_ps_n / n_ps_g, 2) if n_ps_g else np.nan,
             "median_age_yr_global": round(float(np.median(ages_g)), 1) if len(ages_g) else np.nan,
             "pct_female_known_sex": pct_f,
@@ -1066,16 +1118,39 @@ def main() -> None:
     temp_df.to_csv(BASE_DIR / "faers_ros1_temporal_trends.csv", index=False)
 
     # Save audit metadata + top retained NSCLC_Only indication terms to .cache/faers/
+    ros1_ps_nsclc_mask = nsclc_only_mask & (ps_drug_mask > 0)
+    ros1_ps_nsclc_seq_mask = ros1_ps_nsclc_mask & has_ros1_ps_linked_nsclc_indi
     meta_out = {
         "quarters": f"{QUARTERS[0]}-{QUARTERS[-1]} ({len(QUARTERS)} quarters)",
+        "delete_files_loaded": len(delete_members_loaded),
+        "deleted_caseids_catalog_size": len(deleted_cases),
+        "fda_deleted_cases_removed": n_deleted_removed,
         "total_unique_dedup_cases": n_cases,
-        "deleted_caseids_excluded": len(deleted_cases),
-        "nsclc_only_cases": n_nsclc_only,
+        "nsclc_only_cases_report_level": n_nsclc_only,
+        "nsclc_only_cases_ps_seq_linked": n_nsclc_only_ps_linked,
+        "pct_nsclc_only_ps_seq_linked": round(100.0 * n_nsclc_only_ps_linked / max(1, n_nsclc_only), 2),
+        "ros1_ps_nsclc_only_report_level": int(ros1_ps_nsclc_mask.sum()),
+        "ros1_ps_nsclc_only_ros1_seq_linked": int(ros1_ps_nsclc_seq_mask.sum()),
+        "pct_ros1_ps_nsclc_seq_linked": round(
+            100.0 * int(ros1_ps_nsclc_seq_mask.sum()) / max(1, int(ros1_ps_nsclc_mask.sum())), 2
+        ),
+        "residual_neoplasm_malignant_report_level_n": int(nsclc_indi_counter.get("NEOPLASM MALIGNANT", 0)),
+        "residual_neoplasm_malignant_ps_linked_n": int(nsclc_ps_linked_indi_counter.get("NEOPLASM MALIGNANT", 0)),
         "top_40_retained_indications_in_nsclc_only_ros1_ps": nsclc_indi_counter.most_common(40),
+        "top_40_ps_linked_indications_in_nsclc_only_ros1_ps": nsclc_ps_linked_indi_counter.most_common(40),
     }
     (CACHE_DIR / "faers_ros1_audit_meta.json").write_text(json.dumps(meta_out, indent=2), encoding="utf-8")
 
     print("\n=== MODULE 3: FAERS ROS1 SUMMARY ===")
+    print(f"FDA Deleted Purged: {n_deleted_removed:,} (Catalog: {len(deleted_cases):,}) | Unique Cases: {n_cases:,}")
+    print(
+        f"NSCLC_Only Report-Level: {n_nsclc_only:,} | PS-Seq-Linked: {n_nsclc_only_ps_linked:,} "
+        f"({meta_out['pct_nsclc_only_ps_seq_linked']:.2f}%) | "
+        f"ROS1 PS Seq-Linked: {meta_out['ros1_ps_nsclc_only_ros1_seq_linked']:,}/"
+        f"{meta_out['ros1_ps_nsclc_only_report_level']:,} ({meta_out['pct_ros1_ps_nsclc_seq_linked']:.2f}%) | "
+        f"Residual NEOPLASM MALIGNANT: {meta_out['residual_neoplasm_malignant_report_level_n']} report-level / "
+        f"{meta_out['residual_neoplasm_malignant_ps_linked_n']} PS-linked"
+    )
     print(demo_df.to_string(index=False))
     print("\n--- Top 25 Retained Indications in Adjudicated NSCLC_Only (ROS1 PS Cases) ---")
     for term, cnt in nsclc_indi_counter.most_common(25):

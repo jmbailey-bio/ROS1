@@ -2,9 +2,9 @@
 """Compile ROS1_Translational_Pharmacology_Preprint.md into a publication-grade 300-DPI PDF.
 
 Rewrites all relative repository links to public GitHub HTTPS URLs, embeds all four
-300-DPI figures as inline base64 PNGs, enforces non-wrapping exponents/CIs/InChIKeys,
-and asserts via PyMuPDF that ZERO local filesystem (file:// or user-home) URIs remain
-in the compiled PDF.
+300-DPI figures as inline base64 PNGs at ~1.0x native scale, enforces non-wrapping
+exponents/CIs/PMIDs/InChIKeys strictly on HTML text nodes, and asserts via PyMuPDF
+that ZERO local filesystem (file:// or user-home) URIs remain in the compiled PDF.
 """
 
 from __future__ import annotations
@@ -46,44 +46,49 @@ FIGURE_CAPTIONS = {
         "exons 1–43) showing that 13/13 (100.0%) physical DepMap CRISPR sgRNAs across Avana (4/4), Humagne (4/4 "
         "across 2 dual-guide rows), and KY (5/5) cut inside deleted extracellular exons 5–25 (27.4–74.9 kb upstream "
         "of the Exon 32 fusion acceptor chr6:117,329,446). Physically screened canonical fusion lines HCC-78 "
-        "(SLC34A2–ROS1, KY screen) and U-118 MG (GOPC–ROS1, Avana screen) score false-negatively (+0.21 and +0.07). "
-        "(B) Proximal signaling addiction in HCC-78 (PTPN11 −2.27, GRB2 −2.27, SOS1 −0.82, STAT3 −0.62, BCL2L1 −2.46) "
-        "contrasting directly against its false-negative ROS1 score. (C) NSCLC (N = 98) versus Pan-Cancer (N = 1,208, "
-        "matched OT 26.09) essentiality rates (* Mann–Whitney BH-FDR q < 0.05) and 2D-normoxia VHL (78.6%) vs. CRBN "
-        "(0.0%; paired Wilcoxon p = 1.10 × 10⁻¹⁷) asymmetry (strictly framed as a normoxic HIF1α hypothesis)."
+        "(SLC34A2–ROS1, KY screen) and U-118 MG (GOPC–ROS1, Avana screen) score false-negatively (+0.21 and +0.07 in "
+        "OT 26.12). (B) Matched OT 26.09 30-gene proximal signaling panel demonstrating profound addiction in HCC-78 "
+        "(PTPN11 −2.27, GRB2 −2.27, SOS1 −0.82, STAT3 −0.62, BCL2L1 −2.46) contrasting directly against its "
+        "false-negative ROS1 score (+0.25 in OT 26.09; +0.15 in U-118 MG). (C) NSCLC (N = 98) versus Pan-Cancer "
+        "(N = 1,208, matched OT 26.09) essentiality rates (* Mann–Whitney BH-FDR q < 0.05) and 2D-normoxia VHL "
+        "(78.6%) vs. CRBN (0.0%; paired Wilcoxon p = 1.10 × 10⁻¹⁷) asymmetry (strictly framed as a normoxic HIF1α hypothesis)."
     ),
     "figures/fig2_ros1_transcriptomics_cellgemma.png": (
         "Figure 2. Four-Cohort Human ROS1 Bulk RNA-Seq Atlas (72 Unique Profiles, Unfiltered Library-Size CPM) and "
         "Zero-Shot CellGemma Diagnostic Audit. (A) Empirical log₂FC heatmap (TwoSlopeNorm vcenter = 0.0) across the "
         "paired biological-unit meta-analysis (N = 7 distinct ROS1-fusion NSCLC lines, GSE239844) and individual acute "
         "24 h crizotinib lines (left of dashed line: CUTO23/27/28/37/38 and HCC-78), acquired TKI resistance "
-        "(GSE214715: CUTO28-CR AXL +5.70, CUTO37-ER EGFR +1.55 / MIG6 −3.32), and orthogonal FIG–ROS1 gain-of-function "
-        "(GSE156510; † global BH-FDR q < 0.05, * local panel q < 0.05). (B) Empirical DEG directional concordance "
-        "(95% Wilson CI) for all five archived CellGemma prompts: zero prompts exceed 50% random chance on N = 7 "
-        "global DEGs or HCC-78 nominal DEGs, exposing taletrectinib's 44-token all-positive collapse (0/6), ROS1 CRISPR "
-        "KO's Arabic token and two sign conflicts, and universal +RPL/+RPS/+MT- inflation."
+        "(GSE214715: CUTO28-CR AXL +5.70†, exploratory CUTO37-ER ERRFI1 −3.32 / EGFR +1.55), and exploratory "
+        "FIG–ROS1 gain-of-function (GSE156510; † global BH-FDR q < 0.05, * local panel q < 0.05). (B) Empirical DEG "
+        "directional concordance (95% Wilson CI) for all five archived CellGemma prompts: none beat 50% random chance "
+        "on N = 7 global DEGs or HCC-78 nominal DEGs, exposing taletrectinib's 44-token all-positive collapse (0/6 "
+        "Meta, p = 0.031; 0/7 HCC-78, p = 0.016), ROS1 CRISPR KO's Arabic token and two sign conflicts, and universal "
+        "+RPL/+RPS/+MT- inflation."
     ),
     "figures/fig3_ros1_faers_pharmacovigilance.png": (
-        "Figure 3. Primary-Source FDA FAERS Pharmacovigilance (2020Q1–2026Q3, N = 9,792,328 Unique Deduplicated Cases; "
-        "Adjudicated NSCLC_Only N = 53,678) and Weber Launch Audit. (A) Log-scale NSCLC_Only RORs (95% CI) contrasting "
-        "pan-TRK repotrectinib dizziness/ataxia (13.20) and entrectinib dysgeusia (11.09) / CHF (3.99) against "
-        "taletrectinib hepatotoxicity (8.39; IBTROZI §5.1) / QTc (8.11), crizotinib visual disorders (5.52), and "
-        "lorlatinib hyperlipidemia (83.19). (B) Strictly disjoint (0-overlap) active-comparator head-to-head and DDI "
-        "odds ratios, including contemporaneous 2024–2026Q3 Weber-controlled repotrectinib vs. taletrectinib contrasts "
-        "(* dizziness OR 2.22, q = 0.028; † hepatotoxicity OR 0.091, q = 4.41 × 10⁻⁹, i.e., 11.0× higher on taletrectinib) "
-        "and the null NSCLC_Only PPI negative control (OR 0.93 [0.39–2.19], q = 1.00). (C) Annual global PS volume "
+        "Figure 3. Primary-Source FDA FAERS Pharmacovigilance (2020Q1–2026Q3, N = 9,779,939 Unique Deduplicated Cases "
+        "After Purging 60,429 FDA-Deleted Cases; Adjudicated NSCLC_Only N = 53,640, 98.98% ROS1 PS-Sequence-Linked) "
+        "and Weber Launch Audit. (A) Log-scale NSCLC_Only RORs (95% CI) contrasting pan-TRK repotrectinib "
+        "dizziness/ataxia (13.20) and entrectinib dysgeusia (11.08) / CHF (3.99) against taletrectinib hepatotoxicity "
+        "(8.38; IBTROZI §5.1) / QTc (8.12), crizotinib visual disorders (5.53), and lorlatinib hyperlipidemia (83.13). "
+        "(B) Strictly disjoint (0-overlap) active-comparator head-to-head and DDI odds ratios, including "
+        "contemporaneous 2024–2026Q3 Weber-controlled contrasts (* Repo vs. Tale global dizziness OR = 2.22, q = 0.028; "
+        "NSCLC_Only OR = 1.61, q = 0.634; † hepatotoxicity contrasts for both Repo vs. Tale [OR = 0.091, q = 4.41 × 10⁻⁹, "
+        "11.0× higher on taletrectinib] and Entr vs. Tale [OR = 0.126, q = 5.51 × 10⁻¹¹, 7.9× higher on taletrectinib]) "
+        "and the null NSCLC_Only PPI negative control (OR = 0.94 [0.40–2.21], q = 1.00). (C) Annual global PS volume "
         "(2020–2026Q3; 2026 = 9 months) highlighting AUGTYRO (Nov 2023) and IBTROZI (Jun 2025) launch dynamics."
     ),
     "figures/fig4_ros1_structure_cnsmpo_protac.png": (
         "Figure 4. 15-Crystal Atomic Resistance/Selectivity Geometry (0.23–0.93 Å RMSD to 9QEK), Wager CNS-MPO "
         "Benchmarking, and RDKit-Validated ROS1 PROTAC Design Hypotheses. (A) Minimum heavy-atom distance to "
         "experimental 9QEK Arg2032 (G2032R solvent-front, x-axis) vs. 7VKO TRKA Tyr591 (hinge+1 gate vs. ROS1 Leu2028, "
-        "y-axis), isolating 9QEK zidesamtinib (3.34 Å Arg2032; 2.74 Å Tyr591) in the unique G2032R-active and "
-        "TRK-sparing quadrant versus pan-TRK repotrectinib (7VKO/7VKN) and entrectinib (5KVT). (B) Wager CNS-MPO vs. "
-        "TPSA colored by BasN (pH 7.4), separating CNS-favorable macrocycles (MPO 4.07–5.22) from BBB-excluded "
-        "peripheral PROTAC hypotheses (TPSA 175–208 Å², MPO 0.95–2.14). (C1–C4) PCA-horizontalized, uniform-scale "
-        "rdCoordGen 2D structures (0 crossings, 0 alerts; Warhead blue, Linker amber, E3 Recruiter emerald) with "
-        "explicit modern CIP stereochemistry and InChIKeys for four neutral (BasN = 0) CRBN and VHL design hypotheses."
+        "y-axis) with kinase marker legend, isolating 9QEK zidesamtinib (3.34 Å Arg2032; 2.74 Å Tyr591) in the unique "
+        "G2032R-active and TRK-sparing quadrant versus pan-TRK repotrectinib (7VKO/7VKN) and entrectinib (5KVT/5FTO). "
+        "(B) Wager CNS-MPO vs. TPSA colored by BasN (pH 7.4) with all 14 molecules labeled, separating CNS-favorable "
+        "macrocycles (MPO 4.07–5.22) from BBB-excluded peripheral PROTAC hypotheses (TPSA 175–208 Å², MPO 0.95–2.14). "
+        "(C1–C4) PCA-horizontalized, high-contrast rdCoordGen 2D structures (0 crossings, 0 alerts; pastel Warhead "
+        "blue, Linker amber, E3 Recruiter emerald) with explicit modern CIP stereochemistry and InChIKeys for four "
+        "neutral (BasN = 0) CRBN and VHL design hypotheses."
     ),
 }
 
@@ -107,19 +112,19 @@ def inject_figures(html: str) -> str:
     reps = [
         (
             r"<p><em>\(See <strong>Figure 1</strong>, <a[^>]*>fig1_ros1_depmap_blindspot\.png</a>\.\)</em></p>",
-            make_figure_html("figures/fig1_ros1_depmap_blindspot.png", 4.15),
+            make_figure_html("figures/fig1_ros1_depmap_blindspot.png", 4.65),
         ),
         (
             r"<p><em>\(See <strong>Figure 2</strong>, <a[^>]*>fig2_ros1_transcriptomics_cellgemma\.png</a>\.\)</em></p>",
-            make_figure_html("figures/fig2_ros1_transcriptomics_cellgemma.png", 4.75),
+            make_figure_html("figures/fig2_ros1_transcriptomics_cellgemma.png", 5.05),
         ),
         (
             r"<p><em>\(See <strong>Figure 3</strong>, <a[^>]*>fig3_ros1_faers_pharmacovigilance\.png</a>\.\)</em></p>",
-            make_figure_html("figures/fig3_ros1_faers_pharmacovigilance.png", 5.05),
+            make_figure_html("figures/fig3_ros1_faers_pharmacovigilance.png", 5.35),
         ),
         (
             r"<p><em>\(See <strong>Figure 4</strong>, <a[^>]*>fig4_ros1_structure_cnsmpo_protac\.png</a>\.\)</em></p>",
-            make_figure_html("figures/fig4_ros1_structure_cnsmpo_protac.png", 4.90),
+            make_figure_html("figures/fig4_ros1_structure_cnsmpo_protac.png", 6.85),
         ),
     ]
     for pat, rep in reps:
@@ -139,6 +144,38 @@ def rewrite_relative_links_to_github(html: str) -> str:
     return re.sub(r'href="([^"]+)"', _repl, html)
 
 
+def apply_text_node_transforms(html: str) -> str:
+    """Apply non-wrapping typographic guards strictly to HTML text nodes (never inside tags/attributes)."""
+    parts = re.split(r"(<[^>]+>)", html)
+    in_anchor = False
+    for idx in range(len(parts)):
+        tok = parts[idx]
+        if tok.startswith("<"):
+            tl = tok.lower()
+            if tl.startswith("<a "):
+                in_anchor = True
+            elif tl.startswith("</a>"):
+                in_anchor = False
+            continue
+        if in_anchor and ("http://" in tok or "https://" in tok or "orcid" in tok.lower()):
+            continue
+        # 1. Scientific notation: bind both sides of × (e.g., 4.41 × 10⁻⁹)
+        tok = re.sub(r"(\d)\s*×\s*10", r"\1&nbsp;×&nbsp;10", tok)
+        # 2. Keep PMID / Table / Figure labels bound to their numbers
+        tok = re.sub(r"\b(PMID:|PMID|Table|Figure)\s+(\d+)", r"\1&nbsp;\2", tok)
+        # 3. Keep ROR = / OR = bound across both sides of =
+        tok = re.sub(r"\b(ROR|OR)\s*=\s*", r"\1&nbsp;=&nbsp;", tok)
+        tok = re.sub(r"\b(ROR|OR)\s+(\d)", r"\1&nbsp;\2", tok)
+        # 4. Keep units and sample sizes bound
+        tok = re.sub(r"(\d)\s+(Å²|Å|Da|nM|µM|bp|kb|h\b)", r"\1&nbsp;\2", tok)
+        tok = re.sub(r"\(N\s*=\s*(\d[\d,]*)\)", r"(N&nbsp;=&nbsp;\1)", tok)
+        # 5. Keep Exon ranges (Ex 13–23) and numeric en-dash intervals (4.07–5.22, [1.20–4.11]) non-wrapping
+        tok = re.sub(r"\b(Ex\s+\d+–\d+)\b", r'<span class="ci-nowrap">\1</span>', tok)
+        tok = re.sub(r"(\[?\d+(?:\.\d+)?–\d+(?:\.\d+)?\]?)", r'<span class="ci-nowrap">\1</span>', tok)
+        parts[idx] = tok
+    return "".join(parts)
+
+
 def postprocess_html(html: str) -> str:
     html = rewrite_relative_links_to_github(html)
     html = re.sub(r"(</h1>\s*)<p>", r'\1<p class="meta-block">', html, count=1)
@@ -156,23 +193,21 @@ def postprocess_html(html: str) -> str:
 
     html = re.sub(r"<table>", repl_tbl, html)
 
-    # Keep numeric exponents, CIs, units, and short code tokens non-wrapping
-    html = re.sub(r"(\d)\s+(Å²|Å|Da|nM|µM|bp|kb|h\b)", r"\1&nbsp;\2", html)
-    html = re.sub(r"\b(ROR|OR)\s+(<strong>)?(\d)", r"\1&nbsp;\2\3", html)
-    html = html.replace("× 10", "×&nbsp;10")
-    html = re.sub(r"\(N = (\d[\d,]*)\)", r"(N&nbsp;=&nbsp;\1)", html)
-    html = re.sub(r"\[(\d+\.\d+[–-]\d+\.\d+)\]", r'<span class="ci-nowrap">[\1]</span>', html)
+    # Also keep "Table 4." or "Table 3" non-breaking even when bolded: <strong>Table 4</strong>
+    html = re.sub(r"<strong>(Table|Figure)\s+(\d+[^<]*)</strong>", r"<strong>\1&nbsp;\2</strong>", html)
+    html = apply_text_node_transforms(html)
 
     def wrap_short_code(m):
         inner = m.group(1)
-        if len(inner) <= 30 and (
-            " " not in inner.replace("\u00a0", "").replace("&nbsp;", "")
-            or re.match(r"^(p\s*=|q\s*=|r\s*=|N\s*=|n\s*=|OR[\s&]|ROR[\s&]|PMID:|NCT|MW\s|cLogP|TPSA|BasN|HBD|DOI:|PDB:|Chronos|FFPM)", inner)
+        plain = re.sub(r"<[^>]+>", "", inner).replace("\u00a0", "").replace("&nbsp;", "")
+        if len(plain) <= 30 and (
+            " " not in plain
+            or re.match(r"^(p\s*=|q\s*=|r\s*=|N\s*=|n\s*=|OR[\s&]|ROR[\s&]|PMID:|NCT|MW\s|cLogP|TPSA|BasN|HBD|DOI:|PDB:|Chronos|FFPM|a/N|c/N)", plain)
         ):
             return f'<code class="nowrap">{inner}</code>'
         return f"<code>{inner}</code>"
 
-    html = re.sub(r"<code>([^<]+)</code>", wrap_short_code, html)
+    html = re.sub(r"<code>(.*?)</code>", wrap_short_code, html)
     return html
 
 
@@ -231,14 +266,14 @@ h3 code, h2 code, h1 code {
 p { margin: 0 0 4.8pt 0; text-align: justify; hyphens: auto; }
 p.meta-block { text-align: left; hyphens: none; line-height: 1.38; font-size: 8.05pt; }
 p.left-p { text-align: left; hyphens: none; }
-p.table-title { margin: 6.5pt 0 2.4pt 0; break-after: avoid; page-break-after: avoid; text-align: left; hyphens: none; }
-p.table-footnote { font-size: 6.8pt; line-height: 1.24; color: #334155; text-align: left; hyphens: none; margin: -4.0pt 0 6.5pt 0; }
+p.table-title { margin: 6.0pt 0 2.4pt 0; break-after: avoid; page-break-after: avoid; text-align: left; hyphens: none; }
+p.table-footnote { font-size: 6.8pt; line-height: 1.24; color: #334155; text-align: left; hyphens: none; margin: -3.8pt 0 6.0pt 0; }
 hr { border: none; border-top: 0.75pt solid #e2e8f0; margin: 6pt 0; }
 ul, ol { margin: 2pt 0 4.5pt 0; padding-left: 14pt; }
 li { margin-bottom: 2.2pt; text-align: justify; hyphens: auto; }
 ul.data-list li { text-align: left; hyphens: none; font-size: 7.65pt; }
-ol.refs-list { font-size: 6.35pt; line-height: 1.18; margin-top: 2pt; }
-ol.refs-list li { margin-bottom: 1.1pt; text-align: left; hyphens: none; }
+ol.refs-list { font-size: 6.25pt; line-height: 1.17; margin-top: 2pt; }
+ol.refs-list li { margin-bottom: 1.05pt; text-align: left; hyphens: none; }
 code {
   font-family: "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 6.8pt;
@@ -261,7 +296,7 @@ a { color: #1d4ed8; text-decoration: none; hyphens: none; }
 table.tbl {
   width: 100%;
   border-collapse: collapse;
-  margin: 2.8pt 0 6.0pt 0;
+  margin: 2.6pt 0 5.6pt 0;
   font-size: 6.05pt;
   line-height: 1.20;
   table-layout: fixed;
@@ -278,7 +313,7 @@ table.tbl th {
   overflow-wrap: break-word;
   hyphens: none;
 }
-table.tbl th code { white-space: normal; font-size: 5.75pt; }
+table.tbl th code { font-size: 5.75pt; }
 table.tbl td {
   padding: 2.0pt 2.1pt;
   border-bottom: 0.5pt solid #cbd5e1;
@@ -354,7 +389,7 @@ table.tbl-5 td:nth-child(n+3):nth-child(-n+9) { text-align: center; }
 table.tbl-5 td:nth-child(10) code { white-space: nowrap; font-size: 5.50pt; letter-spacing: -0.10pt; }
 
 figure.pub-fig {
-  margin: 4.5pt 0 6.0pt 0;
+  margin: 4.2pt 0 5.6pt 0;
   padding: 3.5pt 4.5pt;
   border: 0.6pt solid #e2e8f0;
   border-radius: 3pt;
@@ -364,7 +399,7 @@ figure.pub-fig {
   page-break-inside: avoid;
 }
 figure.pub-fig img { width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto 3.0pt auto; }
-figure.pub-fig figcaption { font-size: 6.75pt; line-height: 1.24; color: #334155; text-align: left; hyphens: none; }
+figure.pub-fig figcaption { font-size: 6.7pt; line-height: 1.23; color: #334155; text-align: left; hyphens: none; }
 """
 
 

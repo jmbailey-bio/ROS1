@@ -1,16 +1,16 @@
 year,year_note,drug,n_ps_global,n_ps_nsclc_only,n_trk_cns_global,pct_trk_cns_global,n_hepato_global,pct_hepato_global
-2020,Full year,crizotinib,719,257,65,9.04,61,8.48
-2020,Full year,entrectinib,92,24,19,20.65,4,4.35
+2020,Full year,crizotinib,716,255,64,8.94,60,8.38
+2020,Full year,entrectinib,89,24,19,21.35,4,4.49
 2020,Full year,repotrectinib,0,0,0,,0,
 2020,Full year,taletrectinib,0,0,0,,0,
 2020,Full year,lorlatinib,459,131,80,17.43,19,4.14
-2020,Full year,ceritinib,198,31,18,9.09,20,10.1
+2020,Full year,ceritinib,196,30,18,9.18,20,10.2
 2020,Full year,zidesamtinib,0,0,0,,0,
-2021,Full year,crizotinib,626,165,51,8.15,40,6.39
-2021,Full year,entrectinib,190,51,61,32.11,4,2.11
+2021,Full year,crizotinib,625,165,51,8.16,40,6.4
+2021,Full year,entrectinib,187,51,59,31.55,4,2.14
 2021,Full year,repotrectinib,0,0,0,,0,
 2021,Full year,taletrectinib,0,0,0,,0,
-2021,Full year,lorlatinib,526,127,111,21.1,12,2.28
+2021,Full year,lorlatinib,524,127,110,20.99,12,2.29
 2021,Full year,ceritinib,235,41,25,10.64,29,12.34
 2021,Full year,zidesamtinib,0,0,0,,0,
 2022,Full year,crizotinib,516,130,52,10.08,40,7.75
