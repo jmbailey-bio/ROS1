@@ -1,5 +1,7 @@
 # Oncogenic ROS1 Translational Pharmacology
 
+Not yet passed internal AI review.
+
 [![Verified Reproducible](https://github.com/jmbailey-bio/ROS1/actions/workflows/verify.yml/badge.svg)](https://github.com/jmbailey-bio/ROS1/actions/workflows/verify.yml)
 
 **Functional Genomics Blindspots, Multi-Cohort Transcriptomics, Indication-Stratified Pharmacovigilance, and Structure-Guided Degrader Design for Oncogenic ROS1**
