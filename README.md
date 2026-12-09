@@ -2,7 +2,7 @@
 
 Not yet passed internal AI review.
 
-[![Verified Reproducible](https://github.com/jmbailey-bio/ROS1/actions/workflows/verify.yml/badge.svg)](https://github.com/jmbailey-bio/ROS1/actions/workflows/verify.yml)
+[![Source and artifact checks](https://github.com/jmbailey-bio/ROS1/actions/workflows/verify.yml/badge.svg)](https://github.com/jmbailey-bio/ROS1/actions/workflows/verify.yml)
 
 **Functional Genomics Blindspots, Multi-Cohort Transcriptomics, Indication-Stratified Pharmacovigilance, and Structure-Guided Degrader Design for Oncogenic ROS1**
 
@@ -16,7 +16,7 @@ Not yet passed internal AI review.
 
 ## Executive Summary
 
-This repository provides a fully reproducible, five-module primary-data translational pharmacology study of oncogenic **ROS1** (`ENSG00000047936`, UniProt `P08922`):
+This repository provides a five-module primary-data translational pharmacology study of oncogenic **ROS1** (`ENSG00000047936`, UniProt `P08922`):
 
 1. **Module 1 — DepMap Fusion-Guide Blindspot & Functional Genomics ([depmap_ros1_analysis.py](depmap_ros1_analysis.py)):**
    - Audits all **1,361** unique Open Targets `26.12` models (cross-checked against matched Open Targets `26.09`, `N = 1,208`) merged with Broad DepMap `24Q4`.
